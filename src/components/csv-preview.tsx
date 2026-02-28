@@ -4,12 +4,7 @@ import React, { useMemo } from 'react';
 import { ChevronLeft, ChevronRight, Download, Eye, BarChart3 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
+  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from '@/components/ui/table';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { useCSVStore, useCSVData, useCSVCurrentPage, useCSVRowsPerPage, useCSVTotalPages } from '@/stores/csv-store';
@@ -21,7 +16,7 @@ interface CSVPreviewProps {
   maxDisplayColumns?: number;
 }
 
-export function CSVPreview({ 
+export function CSVPreview({
   className = "",
   showStats = true,
   maxDisplayColumns = 8
@@ -32,7 +27,6 @@ export function CSVPreview({
   const totalPages = useCSVTotalPages();
   const { setPagination } = useCSVStore();
 
-  // Calculate current page data with useMemo to prevent unnecessary recalculations
   const currentPageData = useMemo(() => {
     if (!csvData) return [];
     const startIndex = (currentPage - 1) * rowsPerPage;
@@ -42,36 +36,27 @@ export function CSVPreview({
 
   if (!csvData) {
     return (
-      <div className={`flex items-center justify-center p-8 border border-dashed border-border rounded-lg ${className}`}>
+      <div className={`flex items-center justify-center p-10 border-2 border-dashed border-border/40 rounded-2xl ${className}`}>
         <div className="text-center space-y-2">
-          <Eye className="w-8 h-8 mx-auto text-muted-foreground" />
-          <p className="text-muted-foreground">No CSV data to preview</p>
-          <p className="text-sm text-muted-foreground">Upload a CSV file to see the preview here</p>
+          <Eye className="w-7 h-7 mx-auto text-muted-foreground/50" />
+          <p className="text-muted-foreground font-sans text-sm">No CSV data to preview</p>
+          <p className="text-xs text-muted-foreground/60">Upload a CSV file to see the preview here</p>
         </div>
       </div>
     );
   }
 
-
   const stats = showStats ? CSVParserService.generateStats(csvData) : null;
-  
-  // Limit displayed columns for better UI
   const displayHeaders = csvData.headers.slice(0, maxDisplayColumns);
   const hasMoreColumns = csvData.headers.length > maxDisplayColumns;
 
-  const handlePageChange = (newPage: number) => {
-    setPagination(newPage, rowsPerPage);
-  };
-
-  const handleRowsPerPageChange = (newRowsPerPage: number) => {
-    setPagination(1, newRowsPerPage);
-  };
+  const handlePageChange = (newPage: number) => setPagination(newPage, rowsPerPage);
+  const handleRowsPerPageChange = (newRowsPerPage: number) => setPagination(1, newRowsPerPage);
 
   const handleExport = () => {
     const csvContent = CSVParserService.exportToCSV(csvData);
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
     const link = document.createElement('a');
-    
     if (link.download !== undefined) {
       const url = URL.createObjectURL(blob);
       link.setAttribute('href', url);
@@ -84,84 +69,64 @@ export function CSVPreview({
   };
 
   return (
-    <div className={`space-y-6 ${className}`}>
-      {/* Header with file info and actions */}
+    <div className={`space-y-5 ${className}`}>
+      {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="space-y-1">
-          <h3 className="text-lg font-semibold">CSV Preview</h3>
-          <div className="flex flex-wrap gap-4 text-sm text-muted-foreground">
-            <span>📄 {csvData.fileName}</span>
-            <span>📊 {csvData.totalRows} rows</span>
-            <span>📋 {csvData.headers.length} columns</span>
-            <span>📦 {(csvData.fileSize / 1024).toFixed(1)} KB</span>
+          <h3 className="text-lg font-bold font-sans">CSV Preview</h3>
+          <div className="flex flex-wrap gap-3 text-xs text-muted-foreground font-sans">
+            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-muted/50">📄 {csvData.fileName}</span>
+            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-muted/50">📊 {csvData.totalRows} rows</span>
+            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-muted/50">📋 {csvData.headers.length} cols</span>
+            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-muted/50">📦 {(csvData.fileSize / 1024).toFixed(1)} KB</span>
           </div>
         </div>
-        
-        <div className="flex gap-2">
-          <Button variant="outline" size="sm" onClick={handleExport}>
-            <Download className="w-4 h-4 mr-2" />
-            Export CSV
-          </Button>
-        </div>
+        <Button variant="outline" size="sm" onClick={handleExport} className="rounded-lg border-border/40">
+          <Download className="w-3.5 h-3.5 mr-2" />
+          Export
+        </Button>
       </div>
 
-      {/* Statistics */}
+      {/* Stats */}
       {stats && showStats && (
-        <Alert>
-          <BarChart3 className="h-4 w-4" />
-          <AlertDescription>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-sm">
-              <div>
-                <span className="font-medium">Total Rows:</span> {stats.totalRows}
-              </div>
-              <div>
-                <span className="font-medium">Columns:</span> {stats.totalColumns}
-              </div>
-              <div>
-                <span className="font-medium">Empty Rows:</span> {stats.emptyRows}
-              </div>
-              <div>
-                <span className="font-medium">Duplicates:</span> {stats.duplicateRows}
-              </div>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          {[
+            { label: 'Total Rows', value: stats.totalRows },
+            { label: 'Columns', value: stats.totalColumns },
+            { label: 'Empty Rows', value: stats.emptyRows },
+            { label: 'Duplicates', value: stats.duplicateRows },
+          ].map(stat => (
+            <div key={stat.label} className="p-3 rounded-xl border border-border/40 bg-card/60 text-center">
+              <p className="text-lg font-bold font-sans">{stat.value}</p>
+              <p className="text-xs text-muted-foreground">{stat.label}</p>
             </div>
-          </AlertDescription>
-        </Alert>
+          ))}
+        </div>
       )}
 
-      {/* Column overflow warning */}
       {hasMoreColumns && (
-        <Alert>
-          <AlertDescription>
-            <div className="flex items-center justify-between">
-              <span className="text-sm">
-                Showing {maxDisplayColumns} of {csvData.headers.length} columns. 
-                All data is preserved for processing.
-              </span>
-              <Button 
-                variant="outline" 
-                size="sm"
-                onClick={() => console.log('Show all columns - implement modal/sheet')}
-              >
-                View All Columns
-              </Button>
-            </div>
+        <Alert className="border-border bg-muted/40">
+          <AlertDescription className="flex items-center justify-between">
+            <span className="text-xs text-muted-foreground">
+              Showing {maxDisplayColumns} of {csvData.headers.length} columns
+            </span>
           </AlertDescription>
         </Alert>
       )}
 
       {/* Data Table */}
-      <div className="border rounded-lg overflow-hidden">
+      <div className="border border-border/40 rounded-xl overflow-hidden">
         <div className="overflow-x-auto">
           <Table>
             <TableHeader>
-              <TableRow className="bg-muted/50">
-                <TableHead className="w-16 text-center">#</TableHead>
+              <TableRow className="bg-muted/30 hover:bg-muted/30">
+                <TableHead className="w-12 text-center text-xs font-semibold">#</TableHead>
                 {displayHeaders.map((header, index) => (
-                  <TableHead key={index} className="font-semibold">
-                    <div className="flex flex-col">
+                  <TableHead key={index} className="font-semibold text-xs">
+                    <div className="flex flex-col gap-0.5">
                       <span>{header}</span>
                       {stats && (
-                        <span className="text-xs text-muted-foreground font-normal">
+                        <span className="text-[10px] text-muted-foreground/60 font-normal">
                           {stats.columnStats[header]?.dataType}
                         </span>
                       )}
@@ -169,8 +134,8 @@ export function CSVPreview({
                   </TableHead>
                 ))}
                 {hasMoreColumns && (
-                  <TableHead className="text-muted-foreground">
-                    +{csvData.headers.length - maxDisplayColumns} more...
+                  <TableHead className="text-muted-foreground/60 text-xs">
+                    +{csvData.headers.length - maxDisplayColumns} more
                   </TableHead>
                 )}
               </TableRow>
@@ -178,30 +143,25 @@ export function CSVPreview({
             <TableBody>
               {currentPageData.length === 0 ? (
                 <TableRow>
-                  <TableCell 
-                    colSpan={displayHeaders.length + 1 + (hasMoreColumns ? 1 : 0)} 
-                    className="text-center py-8 text-muted-foreground"
-                  >
+                  <TableCell colSpan={displayHeaders.length + 1 + (hasMoreColumns ? 1 : 0)} className="text-center py-10 text-muted-foreground text-sm">
                     No data to display
                   </TableCell>
                 </TableRow>
               ) : (
                 currentPageData.map((row, rowIndex) => (
-                  <TableRow key={`row-${rowIndex}`}>
-                    <TableCell className="text-center text-sm text-muted-foreground">
+                  <TableRow key={`row-${rowIndex}`} className="hover:bg-muted/40">
+                    <TableCell className="text-center text-xs text-muted-foreground/60">
                       {(currentPage - 1) * rowsPerPage + rowIndex + 1}
                     </TableCell>
                     {displayHeaders.map((header, colIndex) => (
-                      <TableCell key={colIndex} className="max-w-xs">
+                      <TableCell key={colIndex} className="max-w-xs text-sm">
                         <div className="truncate" title={String(row[header] || '')}>
                           {String(row[header] || '')}
                         </div>
                       </TableCell>
                     ))}
                     {hasMoreColumns && (
-                      <TableCell className="text-muted-foreground text-sm">
-                        ...
-                      </TableCell>
+                      <TableCell className="text-muted-foreground/40 text-xs">…</TableCell>
                     )}
                   </TableRow>
                 ))
@@ -213,45 +173,31 @@ export function CSVPreview({
 
       {/* Pagination */}
       {totalPages > 1 && (
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-2 text-sm text-muted-foreground">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div className="flex items-center gap-2 text-xs text-muted-foreground">
             <span>Rows per page:</span>
             <select
               value={rowsPerPage}
               onChange={(e) => handleRowsPerPageChange(Number(e.target.value))}
-              className="border border-border rounded px-2 py-1 bg-background"
+              className="border border-border/40 rounded-lg px-2 py-1 bg-background text-xs"
             >
               <option value={5}>5</option>
               <option value={10}>10</option>
               <option value={25}>25</option>
               <option value={50}>50</option>
-              <option value={100}>100</option>
             </select>
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="text-sm text-muted-foreground">
-              Page {currentPage} of {totalPages} 
-              ({csvData.totalRows} total rows)
+            <span className="text-xs text-muted-foreground">
+              Page {currentPage} of {totalPages}
             </span>
-            
             <div className="flex gap-1">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => handlePageChange(currentPage - 1)}
-                disabled={currentPage <= 1}
-              >
-                <ChevronLeft className="w-4 h-4" />
+              <Button variant="outline" size="sm" onClick={() => handlePageChange(currentPage - 1)} disabled={currentPage <= 1} className="h-7 w-7 p-0 rounded-lg">
+                <ChevronLeft className="w-3.5 h-3.5" />
               </Button>
-              
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => handlePageChange(currentPage + 1)}
-                disabled={currentPage >= totalPages}
-              >
-                <ChevronRight className="w-4 h-4" />
+              <Button variant="outline" size="sm" onClick={() => handlePageChange(currentPage + 1)} disabled={currentPage >= totalPages} className="h-7 w-7 p-0 rounded-lg">
+                <ChevronRight className="w-3.5 h-3.5" />
               </Button>
             </div>
           </div>

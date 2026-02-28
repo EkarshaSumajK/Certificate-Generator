@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
 import { useState, useCallback } from 'react';
@@ -49,9 +50,9 @@ export function useFileReader() {
       try {
         // Simulate progress for better UX
         setState(prev => ({ ...prev, progress: 25 }));
-        
+
         const result = await FileReaderService.readImageAsDataURL(file, options);
-        
+
         setState(prev => ({ ...prev, progress: 100 }));
 
         if (result.success) {
@@ -105,9 +106,9 @@ export function useFileReader() {
       try {
         // Simulate progress for better UX
         setState(prev => ({ ...prev, progress: 25 }));
-        
+
         const result = await FileReaderService.readCSVAsText(file, options);
-        
+
         setState(prev => ({ ...prev, progress: 100 }));
 
         if (result.success) {
@@ -160,9 +161,9 @@ export function useFileReader() {
 
       try {
         setState(prev => ({ ...prev, progress: 25 }));
-        
+
         const result = await FileReaderService.readTextFile(file, options);
-        
+
         setState(prev => ({ ...prev, progress: 100 }));
 
         if (result.success) {
@@ -215,9 +216,9 @@ export function useFileReader() {
 
       try {
         setState(prev => ({ ...prev, progress: 25 }));
-        
+
         const result = await FileReaderService.readAsArrayBuffer(file, options);
-        
+
         setState(prev => ({ ...prev, progress: 100 }));
 
         if (result.success) {
@@ -259,14 +260,14 @@ export function useFileReader() {
     isReading: state.isReading,
     error: state.error,
     progress: state.progress,
-    
+
     // Actions
     readImageAsDataURL,
     readCSVAsText,
     readTextFile,
     readAsArrayBuffer,
     reset,
-    
+
     // Utility methods (direct access to service methods)
     isImageFile: FileReaderService.isImageFile,
     isCSVFile: FileReaderService.isCSVFile,
@@ -279,7 +280,7 @@ export function useFileReader() {
  */
 export function useImageReader() {
   const { readImageAsDataURL, isReading, error, progress, reset, isImageFile, formatFileSize } = useFileReader();
-  
+
   return {
     readImage: readImageAsDataURL,
     isReading,
@@ -296,7 +297,7 @@ export function useImageReader() {
  */
 export function useCSVReader() {
   const { readCSVAsText, isReading, error, progress, reset, isCSVFile, formatFileSize } = useFileReader();
-  
+
   return {
     readCSV: readCSVAsText,
     isReading,

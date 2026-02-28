@@ -1,9 +1,9 @@
 // Export all stores
-export { 
-  useCSVStore, 
-  useCSVData, 
-  useCSVLoading, 
-  useCSVError, 
+export {
+  useCSVStore,
+  useCSVData,
+  useCSVLoading,
+  useCSVError,
   useCSVPagination,
   useCSVCurrentPage,
   useCSVRowsPerPage,
@@ -23,8 +23,10 @@ export {
   useCanvasElements,
   useSelectedElements,
   useCanvasZoom,
-  useCanvasPan,
-  useCanvasSize,
+  useCanvasPanX,
+  useCanvasPanY,
+  useCanvasWidth,
+  useCanvasHeight,
   useCanvasCanUndo,
   useCanvasCanRedo,
   useCanvasUndo,

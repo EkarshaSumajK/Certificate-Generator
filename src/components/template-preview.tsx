@@ -12,7 +12,7 @@ interface TemplatePreviewProps {
   showActions?: boolean;
 }
 
-export function TemplatePreview({ 
+export function TemplatePreview({
   className = "",
   showActions = true
 }: TemplatePreviewProps) {
@@ -21,11 +21,11 @@ export function TemplatePreview({
 
   if (!template) {
     return (
-      <div className={`flex items-center justify-center p-8 border border-dashed border-border rounded-lg ${className}`}>
+      <div className={`flex items-center justify-center p-10 border-2 border-dashed border-border/40 rounded-2xl ${className}`}>
         <div className="text-center space-y-2">
-          <Eye className="w-8 h-8 mx-auto text-muted-foreground" />
-          <p className="text-muted-foreground">No template uploaded</p>
-          <p className="text-sm text-muted-foreground">Upload a template image to see the preview here</p>
+          <Eye className="w-7 h-7 mx-auto text-muted-foreground/50" />
+          <p className="text-muted-foreground font-sans text-sm">No template uploaded</p>
+          <p className="text-xs text-muted-foreground/60">Upload a template image to preview</p>
         </div>
       </div>
     );
@@ -53,29 +53,28 @@ export function TemplatePreview({
   };
 
   return (
-    <div className={`space-y-6 ${className}`}>
-      {/* Header with template info and actions */}
+    <div className={`space-y-5 ${className}`}>
+      {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="space-y-1">
-          <h3 className="text-lg font-semibold">Template Preview</h3>
-          <div className="flex flex-wrap gap-4 text-sm text-muted-foreground">
-            <span>📄 {template.fileName}</span>
+          <h3 className="text-lg font-bold font-sans">Template Preview</h3>
+          <div className="flex flex-wrap gap-3 text-xs text-muted-foreground font-sans">
+            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-muted/50">📄 {template.fileName}</span>
             {template.dimensions && (
-              <span>📐 {template.dimensions.width} × {template.dimensions.height}px</span>
+              <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-muted/50">📐 {template.dimensions.width} × {template.dimensions.height}px</span>
             )}
-            <span>📦 {formatFileSize(template.fileSize)}</span>
-            <span>🕒 {template.uploadedAt.toLocaleDateString()}</span>
+            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-muted/50">📦 {formatFileSize(template.fileSize)}</span>
           </div>
         </div>
-        
+
         {showActions && (
           <div className="flex gap-2">
-            <Button variant="outline" size="sm" onClick={handleDownload}>
-              <Download className="w-4 h-4 mr-2" />
+            <Button variant="outline" size="sm" onClick={handleDownload} className="rounded-lg border-border/40">
+              <Download className="w-3.5 h-3.5 mr-2" />
               Download
             </Button>
-            <Button variant="outline" size="sm" onClick={handleDelete}>
-              <Trash2 className="w-4 h-4 mr-2" />
+            <Button variant="outline" size="sm" onClick={handleDelete} className="rounded-lg border-border/40 text-destructive hover:text-destructive">
+              <Trash2 className="w-3.5 h-3.5 mr-2" />
               Remove
             </Button>
           </div>
@@ -83,74 +82,59 @@ export function TemplatePreview({
       </div>
 
       {/* Template Info */}
-      <Alert>
-        <ImageIcon className="h-4 w-4" />
-        <AlertDescription>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-sm">
-            <div>
-              <span className="font-medium">Name:</span> {template.name}
-            </div>
-            <div>
-              <span className="font-medium">Type:</span> {template.fileType}
-            </div>
-            {template.dimensions && (
-              <>
-                <div>
-                  <span className="font-medium">Width:</span> {template.dimensions.width}px
-                </div>
-                <div>
-                  <span className="font-medium">Height:</span> {template.dimensions.height}px
-                </div>
-              </>
-            )}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        {[
+          { label: 'Name', value: template.name },
+          { label: 'Type', value: template.fileType.split('/')[1]?.toUpperCase() || template.fileType },
+          ...(template.dimensions ? [
+            { label: 'Width', value: `${template.dimensions.width}px` },
+            { label: 'Height', value: `${template.dimensions.height}px` },
+          ] : []),
+        ].map(info => (
+          <div key={info.label} className="p-3 rounded-xl border border-border/40 bg-card/60 text-center">
+            <p className="text-sm font-semibold font-sans truncate">{info.value}</p>
+            <p className="text-xs text-muted-foreground">{info.label}</p>
           </div>
-        </AlertDescription>
-      </Alert>
+        ))}
+      </div>
 
       {/* Image Preview */}
-      <div className="border rounded-lg overflow-hidden bg-muted/30">
-        <div className="p-4">
-          <h4 className="font-medium mb-4">Image Preview</h4>
-          <div className="flex justify-center">
-            <div className="relative max-w-full">
-              {template.fileType === 'image/svg+xml' ? (
-                // For SVG files, use img tag to preserve vector quality
-                <img
+      <div className="border border-border/40 rounded-2xl overflow-hidden bg-muted/20 p-6">
+        <h4 className="font-semibold mb-4 font-sans text-sm">Image Preview</h4>
+        <div className="flex justify-center">
+          <div className="relative max-w-full">
+            {template.fileType === 'image/svg+xml' ? (
+              <img
+                src={template.dataUrl}
+                alt={template.name}
+                className="max-w-full max-h-[500px] object-contain border border-border/40 rounded-xl shadow-md"
+              />
+            ) : (
+              <div className="relative max-w-full max-h-[500px] border border-border/40 rounded-xl overflow-hidden shadow-md">
+                <Image
                   src={template.dataUrl}
                   alt={template.name}
-                  className="max-w-full max-h-[500px] object-contain border border-border rounded-lg shadow-sm"
+                  width={template.dimensions?.width || 800}
+                  height={template.dimensions?.height || 600}
+                  className="max-w-full max-h-[500px] object-contain"
+                  unoptimized
                 />
-              ) : (
-                // For raster images, use Next.js Image component
-                <div className="relative max-w-full max-h-[500px] border border-border rounded-lg overflow-hidden shadow-sm">
-                  <Image
-                    src={template.dataUrl}
-                    alt={template.name}
-                    width={template.dimensions?.width || 800}
-                    height={template.dimensions?.height || 600}
-                    className="max-w-full max-h-[500px] object-contain"
-                    unoptimized // Since we're using data URLs
-                  />
-                </div>
-              )}
-            </div>
+              </div>
+            )}
           </div>
         </div>
       </div>
 
-      {/* Template Usage Tips */}
-      <Alert>
+      {/* Tips */}
+      <Alert className="border-border bg-muted/40">
+        <ImageIcon className="h-4 w-4 text-muted-foreground" />
         <AlertDescription>
-          <div className="space-y-2">
-            <p className="font-medium">Template Usage Tips:</p>
-            <ul className="text-sm space-y-1 list-disc list-inside ml-4">
-              <li>This template will be used as the background for generated certificates</li>
-              <li>Text and data from your CSV will be overlaid on this image</li>
-              <li>Higher resolution images (300 DPI) work best for print quality</li>
-              <li>Consider leaving space for text placement when designing your template</li>
-              <li>SVG files maintain quality at any size and are recommended</li>
-            </ul>
-          </div>
+          <p className="font-semibold font-sans text-sm mb-1">Usage Tips</p>
+          <ul className="text-xs space-y-0.5 list-disc list-inside text-muted-foreground ml-1">
+            <li>This template will be used as the certificate background</li>
+            <li>Text from your CSV will be overlaid on this image</li>
+            <li>SVG files maintain quality at any size</li>
+          </ul>
         </AlertDescription>
       </Alert>
     </div>

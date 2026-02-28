@@ -14,39 +14,31 @@ import { CSVValidationOptions } from '@/lib/types/csv';
 interface CSVUploadProps {
   onUploadComplete?: (success: boolean) => void;
   validationOptions?: CSVValidationOptions;
-  maxFileSize?: number; // in bytes
+  maxFileSize?: number;
   className?: string;
 }
 
-export function CSVUpload({ 
-  onUploadComplete, 
+export function CSVUpload({
+  onUploadComplete,
   validationOptions = {},
-  maxFileSize = 10 * 1024 * 1024, // 10MB default
-  className = "" 
+  maxFileSize = 10 * 1024 * 1024,
+  className = ""
 }: CSVUploadProps) {
   const { readCSV, isReading, error: readerError, progress } = useCSVReader();
   const {
-    setCsvData,
-    setLoading,
-    setError,
-    setCurrentFile,
-    clearData,
-    isUploading,
-    isParsing,
-    error: storeError,
+    setCsvData, setLoading, setError, setCurrentFile, clearData,
+    isUploading, isParsing, error: storeError,
   } = useCSVStore();
 
   const [uploadStatus, setUploadStatus] = useState<'idle' | 'success' | 'error'>('idle');
 
   const processFile = useCallback(async (file: File) => {
     try {
-      // Clear previous data and set loading states
       clearData();
       setCurrentFile(file);
       setLoading(true, false);
       setUploadStatus('idle');
 
-      // Read the file using our file reader service
       const result = await readCSV(file, {
         maxSizeBytes: maxFileSize,
         allowedTypes: ['text/csv', 'application/csv', 'text/plain'],
@@ -59,15 +51,10 @@ export function CSVUpload({
         return;
       }
 
-      // Set parsing state
       setLoading(false, true);
 
-      // Parse the CSV content
       const parseResult = await CSVParserService.parseCSVContent(
-        result.data,
-        result.fileName,
-        result.fileSize,
-        validationOptions
+        result.data, result.fileName, result.fileSize, validationOptions
       );
 
       setLoading(false, false);
@@ -81,7 +68,6 @@ export function CSVUpload({
         setUploadStatus('error');
         onUploadComplete?.(false);
       }
-
     } catch (error) {
       setLoading(false, false);
       const errorMessage = error instanceof Error ? error.message : 'Unknown error occurred';
@@ -89,32 +75,16 @@ export function CSVUpload({
       setUploadStatus('error');
       onUploadComplete?.(false);
     }
-  }, [
-    readCSV,
-    maxFileSize,
-    validationOptions,
-    clearData,
-    setCurrentFile,
-    setLoading,
-    setError,
-    setCsvData,
-    onUploadComplete
-  ]);
+  }, [readCSV, maxFileSize, validationOptions, clearData, setCurrentFile, setLoading, setError, setCsvData, onUploadComplete]);
 
   const onDrop = useCallback((acceptedFiles: File[]) => {
     const file = acceptedFiles[0];
-    if (file) {
-      processFile(file);
-    }
+    if (file) processFile(file);
   }, [processFile]);
 
   const { getRootProps, getInputProps, isDragActive, isDragReject } = useDropzone({
     onDrop,
-    accept: {
-      'text/csv': ['.csv'],
-      'application/csv': ['.csv'],
-      'text/plain': ['.csv'],
-    },
+    accept: { 'text/csv': ['.csv'], 'application/csv': ['.csv'], 'text/plain': ['.csv'] },
     maxFiles: 1,
     maxSize: maxFileSize,
     disabled: isUploading || isParsing,
@@ -134,145 +104,117 @@ export function CSVUpload({
       <div
         {...getRootProps()}
         className={`
-          relative border-2 border-dashed rounded-lg p-8 text-center cursor-pointer transition-all duration-200
-          ${isDragActive && !isDragReject ? 'border-primary bg-primary/5 scale-[1.02]' : ''}
+          relative rounded-2xl p-10 text-center cursor-pointer transition-all duration-300
+          border-2 border-dashed
+          ${isDragActive && !isDragReject ? 'border-primary bg-primary/5 scale-[1.01]' : ''}
           ${isDragReject ? 'border-destructive bg-destructive/5' : ''}
-          ${isLoading ? 'border-muted bg-muted/20 cursor-not-allowed' : 'border-border hover:border-primary/50 hover:bg-accent/50'}
-          ${uploadStatus === 'success' ? 'border-green-500 bg-green-50 dark:bg-green-900/20' : ''}
+          ${isLoading ? 'border-muted bg-muted/10 cursor-not-allowed' : 'border-border hover:border-primary/50 hover:bg-primary/[0.02]'}
+          ${uploadStatus === 'success' ? 'border-success bg-success/5' : ''}
           ${uploadStatus === 'error' ? 'border-destructive bg-destructive/5' : ''}
         `}
       >
         <input {...getInputProps()} />
-        
+
         <div className="flex flex-col items-center space-y-4">
           {/* Icon */}
           <div className={`
-            w-16 h-16 rounded-full flex items-center justify-center transition-all duration-200
-            ${uploadStatus === 'success' ? 'bg-green-100 dark:bg-green-900/40 text-green-600' : ''}
+            w-14 h-14 rounded-2xl flex items-center justify-center transition-all duration-300
+            ${uploadStatus === 'success' ? 'bg-success/10 text-success' : ''}
             ${uploadStatus === 'error' ? 'bg-destructive/10 text-destructive' : ''}
             ${uploadStatus === 'idle' ? 'bg-primary/10 text-primary' : ''}
           `}>
             {uploadStatus === 'success' ? (
-              <CheckCircle className="w-8 h-8" />
+              <CheckCircle className="w-7 h-7" />
             ) : uploadStatus === 'error' ? (
-              <AlertCircle className="w-8 h-8" />
+              <AlertCircle className="w-7 h-7" />
             ) : isLoading ? (
-              <FileText className="w-8 h-8 animate-pulse" />
+              <FileText className="w-7 h-7 animate-pulse" />
             ) : (
-              <Upload className="w-8 h-8" />
+              <Upload className="w-7 h-7" />
             )}
           </div>
 
           {/* Text Content */}
-          <div className="space-y-2">
+          <div className="space-y-1.5">
             {isLoading ? (
-              <div className="space-y-2">
-                <h3 className="text-lg font-semibold">
+              <>
+                <h3 className="text-base font-semibold font-sans">
                   {isUploading ? 'Reading file...' : isParsing ? 'Parsing CSV...' : 'Processing...'}
                 </h3>
-                <p className="text-sm text-muted-foreground">
-                  Please wait while we process your file
-                </p>
-              </div>
+                <p className="text-sm text-muted-foreground">Please wait</p>
+              </>
             ) : uploadStatus === 'success' ? (
-              <div className="space-y-1">
-                <h3 className="text-lg font-semibold text-green-700 dark:text-green-300">
-                  File uploaded successfully!
-                </h3>
-                <p className="text-sm text-muted-foreground">
-                  Your CSV file has been parsed and is ready for preview
-                </p>
-              </div>
+              <>
+                <h3 className="text-base font-semibold font-sans text-success">Uploaded successfully!</h3>
+                <p className="text-sm text-muted-foreground">Your CSV is ready for preview</p>
+              </>
             ) : uploadStatus === 'error' ? (
-              <div className="space-y-1">
-                <h3 className="text-lg font-semibold text-destructive">
-                  Upload failed
-                </h3>
-                <p className="text-sm text-muted-foreground">
-                  Please check the error below and try again
-                </p>
-              </div>
+              <>
+                <h3 className="text-base font-semibold font-sans text-destructive">Upload failed</h3>
+                <p className="text-sm text-muted-foreground">Check the error below and try again</p>
+              </>
             ) : isDragActive ? (
-              <div className="space-y-1">
-                <h3 className="text-lg font-semibold">
-                  {isDragReject ? 'Invalid file type' : 'Drop your CSV file here'}
-                </h3>
-                <p className="text-sm text-muted-foreground">
-                  {isDragReject ? 'Only CSV files are accepted' : 'Release to upload'}
-                </p>
-              </div>
+              <h3 className="text-base font-semibold font-sans">
+                {isDragReject ? 'Invalid file type' : 'Drop your CSV here'}
+              </h3>
             ) : (
-              <div className="space-y-1">
-                <h3 className="text-lg font-semibold">Upload CSV File</h3>
+              <>
+                <h3 className="text-base font-semibold font-sans">Upload CSV File</h3>
                 <p className="text-sm text-muted-foreground">
-                  Drag and drop your CSV file here, or click to browse
+                  Drag and drop, or click to browse
                 </p>
-                <p className="text-xs text-muted-foreground">
-                  Supports: .csv files up to {(maxFileSize / 1024 / 1024).toFixed(0)}MB
+                <p className="text-xs text-muted-foreground/70">
+                  .csv files up to {(maxFileSize / 1024 / 1024).toFixed(0)}MB
                 </p>
-              </div>
+              </>
             )}
           </div>
 
-          {/* Browse Button (only show when not loading and no success) */}
           {!isLoading && uploadStatus !== 'success' && (
-            <Button variant="outline" className="mt-4">
-              <Upload className="w-4 h-4 mr-2" />
+            <Button variant="outline" size="sm" className="mt-2 rounded-lg border-border/40">
+              <Upload className="w-3.5 h-3.5 mr-2" />
               Browse Files
             </Button>
           )}
         </div>
 
-        {/* Clear button for success state */}
         {uploadStatus === 'success' && (
           <Button
-            onClick={(e) => {
-              e.stopPropagation();
-              handleClear();
-            }}
+            onClick={(e) => { e.stopPropagation(); handleClear(); }}
             variant="ghost"
             size="sm"
-            className="absolute top-2 right-2"
+            className="absolute top-3 right-3 text-muted-foreground hover:text-foreground"
           >
             <X className="w-4 h-4" />
           </Button>
         )}
       </div>
 
-      {/* Progress Bar */}
       {isLoading && (
         <div className="space-y-2">
-          <Progress value={progress} className="w-full" />
-          <p className="text-sm text-center text-muted-foreground">
-            {progress}% complete
-          </p>
+          <Progress value={progress} className="w-full h-1.5" />
+          <p className="text-xs text-center text-muted-foreground">{progress}%</p>
         </div>
       )}
 
-      {/* Error Display */}
       {error && (
         <Alert variant="destructive">
           <AlertCircle className="h-4 w-4" />
           <AlertDescription>
-            <div className="space-y-1">
-              <p className="font-medium">Upload Error</p>
-              <p className="text-sm">{error}</p>
-            </div>
+            <p className="font-semibold font-sans text-sm">Upload Error</p>
+            <p className="text-sm">{error}</p>
           </AlertDescription>
         </Alert>
       )}
 
-      {/* Validation Requirements */}
       {validationOptions.requiredHeaders && validationOptions.requiredHeaders.length > 0 && (
-        <Alert>
-          <FileText className="h-4 w-4" />
+        <Alert className="border-border bg-muted/40">
+          <FileText className="h-4 w-4 text-muted-foreground" />
           <AlertDescription>
-            <div className="space-y-1">
-              <p className="font-medium">Required Headers</p>
-              <p className="text-sm">
-                Your CSV file must include these columns: {validationOptions.requiredHeaders.join(', ')}
-              </p>
-            </div>
+            <p className="font-semibold font-sans text-sm">Required Headers</p>
+            <p className="text-sm text-muted-foreground">
+              {validationOptions.requiredHeaders.join(', ')}
+            </p>
           </AlertDescription>
         </Alert>
       )}

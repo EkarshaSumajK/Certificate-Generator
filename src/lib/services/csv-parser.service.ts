@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import * as XLSX from 'xlsx';
 import { CSVParseResponse, CSVData, CSVValidationOptions, CSVStats } from '@/lib/types/csv';
 
@@ -48,7 +49,7 @@ export class CSVParserService {
       }
 
       const worksheet = workbook.Sheets[firstSheetName];
-      
+
       // Convert to JSON with header row
       const jsonData = XLSX.utils.sheet_to_json(worksheet, {
         header: 1, // Use first row as headers
@@ -65,7 +66,7 @@ export class CSVParserService {
       }
 
       // Extract headers from first row
-      const headers = jsonData[0]?.map((header: any) => 
+      const headers = jsonData[0]?.map((header: any) =>
         String(header || '').trim()
       ).filter(Boolean) || [];
 
@@ -81,15 +82,15 @@ export class CSVParserService {
       const dataRows = jsonData.slice(1);
       const rows = dataRows.map((row, index) => {
         const rowObj: Record<string, any> = {};
-        
+
         headers.forEach((header, colIndex) => {
           const cellValue = row[colIndex];
           rowObj[header] = cellValue !== undefined ? cellValue : '';
         });
-        
+
         // Add row metadata
         rowObj._rowIndex = index + 2; // +2 because we skip header and arrays are 0-indexed
-        
+
         return rowObj;
       }).filter(row => {
         // Remove completely empty rows unless allowed
@@ -97,7 +98,7 @@ export class CSVParserService {
           const value = row[header];
           return value !== null && value !== undefined && String(value).trim() !== '';
         });
-        
+
         return options.allowEmptyRows || hasData;
       });
 
@@ -124,7 +125,7 @@ export class CSVParserService {
 
     } catch (error) {
       console.error('CSV parsing error:', error);
-      
+
       return {
         success: false,
         error: 'Failed to parse CSV file',
@@ -146,7 +147,7 @@ export class CSVParserService {
       const missingHeaders = options.requiredHeaders.filter(
         requiredHeader => !headers.includes(requiredHeader)
       );
-      
+
       if (missingHeaders.length > 0) {
         return {
           success: false,
@@ -261,7 +262,7 @@ export class CSVParserService {
 
     values.forEach(value => {
       const stringValue = String(value).trim();
-      
+
       if (stringValue === '') return;
 
       // Check if it's a number
@@ -285,7 +286,7 @@ export class CSVParserService {
     if (numberCount / total >= 0.8) return 'number';
     if (dateCount / total >= 0.8) return 'date';
     if (stringCount / total >= 0.8) return 'string';
-    
+
     return 'mixed';
   }
 
